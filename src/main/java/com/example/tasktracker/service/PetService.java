@@ -12,6 +12,7 @@ import com.example.tasktracker.repository.AppointmentRepository;
 import com.example.tasktracker.repository.OwnerRepository;
 import com.example.tasktracker.repository.PetRepository;
 import com.example.tasktracker.repository.VaccinationRecordRepository;
+import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,10 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PetService {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "microchipNumber", "name", "species", "breed"
+    );
 
     private final PetRepository petRepository;
     private final OwnerRepository ownerRepository;
@@ -64,10 +69,13 @@ public class PetService {
                 sortDirection = parts[1];
             }
         }
+        if (sortField == null || !ALLOWED_SORT_FIELDS.contains(sortField)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sort field: " + sortField);
+        }
         Sort.Direction dir = "desc".equalsIgnoreCase(sortDirection) ? Sort.Direction.DESC : Sort.Direction.ASC;
         Pageable pageable = PageRequest.of(Math.max(page, 0), cappedSize, Sort.by(dir, sortField));
         Page<Pet> result = (species != null && !species.isBlank())
-                ? petRepository.findBySpeciesIgnoreCase(species, pageable)
+                ? petRepository.findBySpeciesIgnoreCase(species.trim(), pageable)
                 : petRepository.findAll(pageable);
         return result.map(this::toDTO);
     }
@@ -81,13 +89,14 @@ public class PetService {
 
     @Transactional
     public PetDTO create(CreatePetRequest request) {
-        if (petRepository.existsByMicrochipNumber(request.getMicrochipNumber())) {
-            throw new DuplicateResourceException("Microchip number already exists: " + request.getMicrochipNumber());
+        String microchip = request.getMicrochipNumber().trim();
+        if (petRepository.existsByMicrochipNumber(microchip)) {
+            throw new DuplicateResourceException("Microchip number already exists: " + microchip);
         }
         Owner owner = ownerRepository.findById(request.getOwnerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + request.getOwnerId()));
         Pet pet = new Pet();
-        pet.setMicrochipNumber(request.getMicrochipNumber().trim());
+        pet.setMicrochipNumber(microchip);
         pet.setName(request.getName().trim());
         pet.setSpecies(request.getSpecies().trim());
         pet.setBreed(request.getBreed() != null ? request.getBreed().trim() : null);
@@ -111,12 +120,13 @@ public class PetService {
         if (request.getOwnerId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ownerId is required");
         }
-        if (petRepository.existsByMicrochipNumberAndIdNot(request.getMicrochipNumber(), id)) {
-            throw new DuplicateResourceException("Microchip number already exists: " + request.getMicrochipNumber());
+        String microchip = request.getMicrochipNumber().trim();
+        if (petRepository.existsByMicrochipNumberAndIdNot(microchip, id)) {
+            throw new DuplicateResourceException("Microchip number already exists: " + microchip);
         }
         Owner owner = ownerRepository.findById(request.getOwnerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + request.getOwnerId()));
-        pet.setMicrochipNumber(request.getMicrochipNumber().trim());
+        pet.setMicrochipNumber(microchip);
         pet.setName(request.getName().trim());
         pet.setSpecies(request.getSpecies().trim());
         pet.setBreed(request.getBreed() != null ? request.getBreed().trim() : null);
@@ -132,10 +142,11 @@ public class PetService {
             if (request.getMicrochipNumber().isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "microchipNumber cannot be blank");
             }
-            if (petRepository.existsByMicrochipNumberAndIdNot(request.getMicrochipNumber(), id)) {
-                throw new DuplicateResourceException("Microchip number already exists: " + request.getMicrochipNumber());
+            String microchip = request.getMicrochipNumber().trim();
+            if (petRepository.existsByMicrochipNumberAndIdNot(microchip, id)) {
+                throw new DuplicateResourceException("Microchip number already exists: " + microchip);
             }
-            pet.setMicrochipNumber(request.getMicrochipNumber().trim());
+            pet.setMicrochipNumber(microchip);
         }
         if (request.getName() != null) {
             if (request.getName().isBlank()) {
