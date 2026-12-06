@@ -47,4 +47,4 @@
 ## 3. Known Defects & Change Log
 
 - **Known Defects / Next Week:** Login/logout, password hashing, and role-based access control are scheduled for **Week 15 (F3)**.
-- **Change Log:** Branched `week14` from `week13`; added `Owner` full CRUD, `Pet` delete/PUT guardrails, `Vaccine.stockDoses`, atomic `VaccinationService.administerVaccine`, full vanilla JS CRUD + workflow UI (`index.html`, `app.js`), `API.md`, and `docs/week14/` evidence.
+- **Change Log:** Branched `week14` from `week13`; added `Owner` full CRUD, `Pet` delete/PUT guardrails, `Vaccine.stockDoses`, atomic `VaccinationService.administerVaccine`, full vanilla JS CRUD + workflow UI (`index.html`, `app.js`), updated `API.md` and `api_tests.json`, and `docs/week14/` evidence.

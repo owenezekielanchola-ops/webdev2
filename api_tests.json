@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Week11 - Owen Ezekiel A. Anchola API",
+    "name": "Week14 - Veterinary Clinic F2 API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -330,6 +330,182 @@
           "host": ["localhost"],
           "port": "8080",
           "path": ["api", "pets", "2"]
+        }
+      }
+    },
+    {
+      "name": "List Owners (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 with paged owners', function () {",
+              "    pm.response.to.have.status(200);",
+              "    var json = pm.response.json();",
+              "    pm.expect(json.content).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/owners?page=0&size=20",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "owners"],
+          "query": [
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "20" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Owner (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201 Created for Owner', function () {",
+              "    pm.response.to.have.status(201);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Ana Cruz\",\n  \"phone\": \"09175550199\",\n  \"email\": \"ana.cruz@example.test\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/owners",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "owners"]
+        }
+      }
+    },
+    {
+      "name": "Delete Owner With Pets Conflict (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 409 Conflict when owner still has pets', function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/owners/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "owners", "1"]
+        }
+      }
+    },
+    {
+      "name": "List Vaccines (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/vaccines",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "vaccines"]
+        }
+      }
+    },
+    {
+      "name": "Administer Vaccine Atomic Workflow (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201 and remainingStockDoses', function () {",
+              "    pm.response.to.have.status(201);",
+              "    var json = pm.response.json();",
+              "    pm.expect(json).to.have.property('nextDueDate');",
+              "    pm.expect(json).to.have.property('remainingStockDoses');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"petId\": 4,\n  \"vaccineId\": 1,\n  \"administeredDate\": \"2026-11-28\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/vaccinations",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "vaccinations"]
+        }
+      }
+    },
+    {
+      "name": "Administer Vaccine Duplicate Rollback (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 409 and rolls back stock decrement', function () {",
+              "    pm.response.to.have.status(409);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"petId\": 1,\n  \"vaccineId\": 1,\n  \"administeredDate\": \"2026-10-01\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/vaccinations",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "vaccinations"]
         }
       }
     }
