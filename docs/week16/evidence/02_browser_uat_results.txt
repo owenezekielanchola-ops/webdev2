@@ -1,0 +1,37 @@
+=== WEBDEV2 Week 16 (F4) Browser Acceptance Test Results ===
+Target URL: http://localhost:8080/ (backed by disposable MySQL vetclinic_f4_test)
+Passwords redacted; console errors = 0; unexpected HTTP >=400 errors = 0.
+
+1. Signed-Out State — PASS
+   - GET / returned HTTP 200; Sign In form visible; #clinicContent hidden; auth message "Please sign in to access Veterinary Clinic records."
+
+2. READER Session (staff_reader) — PASS
+   - Role notice displayed ("Read-only session (READER)..."); #ownerForm, #petForm, #vaccineForm hidden.
+   - Owners table loaded 4 owners; Pets table loaded 4 pets.
+   - Species filter "Dog" filtered to 2 rows (Bantay, Max); "Show All" restored 4 rows.
+   - Pet Detail lookup: ID 1 returned 200 (Bantay, MC-1001, Maria Santos (#1)); ID 999 returned 404 ("Lookup failed (404): Pet not found with id: 999").
+
+3. Sign Out & MANAGER Session (clinic_manager) — PASS
+   - Sign Out hid #clinicContent; signing in as clinic_manager showed Role: MANAGER, forms, and Edit/Delete row buttons.
+
+4. Invalid Form Validation & Clear/Cancel — PASS
+   - Entered "TestOnly" in #ownerFullName with empty phone/email -> Create Owner displayed "Please fill in Full Name, Phone, and Email." while keeping "TestOnly" editable. Clear/Cancel reset the form.
+
+5. Create Owner — PASS
+   - Created "UAT Owner" (09174445566, uat.owner@example.test) -> HTTP 201, appeared in Owners table (#6) and #petOwnerSelect dropdown.
+
+6. Create & Edit Pet + Reload Persistence — PASS
+   - Created Pet #5 (MC-UAT1, Kiko, Cat, Puspin, UAT Owner) -> HTTP 201; edited to "Kiko Updated" via Save Full Update (PUT) -> HTTP 200.
+   - Full browser reload confirmed UAT Owner (#6) and Kiko Updated (#5) persisted in MySQL.
+
+7. Delete Conflict (409) & Clean Delete (204) — PASS
+   - Delete Maria Santos (#1) after confirm dialog -> HTTP 409 ("Delete failed (409): Cannot delete owner with registered pets...").
+   - Deleted Kiko Updated (#5) -> HTTP 204; deleted UAT Owner (#6) -> HTTP 204; reload confirmed both removed (4 owners, 4 pets).
+
+8. Atomic Vaccine Workflow — PASS
+   - Administered Rabies Guard to Muning (2026-12-03) -> HTTP 201, stock_doses decreased 9 -> 8, Record #6 added with server-computed next due date 2027-12-03.
+   - Duplicate attempt (Bantay, Rabies Guard, 2026-10-01) -> HTTP 409 ("Workflow failed (409): Operation conflicts with existing records or database constraints"), stock_doses stayed 8 and record count unchanged.
+
+9. Responsive Viewport (375x812) & Keyboard Navigation — PASS
+   - Forms stacked cleanly at 328px inside main without breaking inputs (tables wider at 422-527px scroll horizontally).
+   - Tab navigation moved focus sequentially across form and filter controls; Enter triggered filter and Show All cleanly.
