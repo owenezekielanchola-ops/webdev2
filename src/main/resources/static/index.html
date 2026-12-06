@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veterinary Clinic — Pet Directory</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { margin-bottom: 0.25rem; }
+    .subtitle { color: #4b5563; margin-top: 0; }
+    .controls { display: flex; gap: 0.5rem; align-items: center; margin: 1rem 0; flex-wrap: wrap; }
+    input, button { padding: 0.45rem 0.75rem; font-size: 0.95rem; }
+    button { cursor: pointer; }
+    .status { margin: 0.75rem 0; color: #374151; }
+    .error { color: #b91c1c; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.65rem; text-align: left; }
+    th { background: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <h1>Veterinary Clinic — Pet Directory</h1>
+  <p class="subtitle">Read-only view connected to Spring Boot REST API (<code>/api/pets</code>) and MySQL.</p>
+
+  <div class="controls">
+    <label for="speciesFilter">Species filter:</label>
+    <input id="speciesFilter" type="text" placeholder="e.g. Dog or Cat">
+    <button id="loadBtn" type="button">Load Pets</button>
+    <button id="clearBtn" type="button">Show All</button>
+  </div>
+
+  <p id="statusMsg" class="status">Loading pets...</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Microchip</th>
+        <th>Name</th>
+        <th>Species</th>
+        <th>Breed</th>
+        <th>Owner ID</th>
+      </tr>
+    </thead>
+    <tbody id="petsBody"></tbody>
+  </table>
+
+  <script src="/app.js"></script>
+</body>
+</html>
