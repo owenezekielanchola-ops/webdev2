@@ -1,0 +1,58 @@
+=== CASE 1: Create Owner (POST /api/owners) ===
+Status: 201
+Body: {"id":5,"fullName":"Ana Cruz","phone":"09175550199","email":"ana.cruz@example.test"}
+
+=== CASE 2: Update Owner (PUT /api/owners/5) & Patch Owner (PATCH /api/owners/5) ===
+PUT Status: 200 | Body: {"id":5,"fullName":"Ana Cruz-Reyes","phone":"09175550198","email":"ana.cruz@example.test"}
+PATCH Status: 200 | Body: {"id":5,"fullName":"Ana Cruz-Reyes","phone":"09175550197","email":"ana.cruz@example.test"}
+
+=== CASE 3: Create Pet with Relationship (POST /api/pets) ===
+Status: 201
+Body: {"id":5,"microchipNumber":"MC-2099","name":"Brownie","species":"Dog","breed":"Aspin","ownerId":5}
+
+=== CASE 4: Update Pet (PUT /api/pets/5) & Patch Pet (PATCH /api/pets/5) ===
+PUT Status: 200 | Body: {"id":5,"microchipNumber":"MC-2099","name":"Brownie Jr.","species":"Dog","breed":"Aspin Mix","ownerId":5}
+PATCH Status: 200 | Body: {"id":5,"microchipNumber":"MC-2099","name":"Brownie Jr.","species":"Dog","breed":"Native Aspin","ownerId":5}
+
+MySQL Verification After Create/Update/Patch:
++----+----------------+-------------+
+| id | full_name      | phone       |
++----+----------------+-------------+
+|  5 | Ana Cruz-Reyes | 09175550197 |
++----+----------------+-------------+
++----+------------------+-------------+--------------+----------+
+| id | microchip_number | name        | breed        | owner_id |
++----+------------------+-------------+--------------+----------+
+|  5 | MC-2099          | Brownie Jr. | Native Aspin |        5 |
++----+------------------+-------------+--------------+----------+
+
+=== CASE 5: Validation Error (400 Bad Request) ===
+Status: 400
+Body: {"status":400,"message":"Validation failed","timestamp":"2026-12-06T20:30:07.8329088","errors":[{"field":"fullName","message":"Full name is required"},{"field":"email","message":"Email must be valid"},{"field":"phone","message":"Phone must be between 7 and 20 characters"}]}
+
+=== CASE 6: Missing Resource (404 Not Found) ===
+Status: 404
+Body: {"status":404,"message":"Pet not found with id: 9999","timestamp":"2026-12-06T20:30:07.8874177","errors":null}
+
+=== CASE 7: Conflict Guards (409 Conflict) ===
+7a. Duplicate Microchip: Status 409 | {"status":409,"message":"Microchip number already exists: MC-1001","timestamp":"2026-12-06T20:30:07.9022787","errors":null}
+7b. Delete Owner with Pets: Status 409 | {"status":409,"message":"Cannot delete owner with registered pets. Reassign or remove pets first.","timestamp":"2026-12-06T20:30:07.9306382","errors":null}
+7c. Delete Pet with Appointments/Records: Status 409 | {"status":409,"message":"Cannot delete pet with existing appointments or vaccination records.","timestamp":"2026-12-06T20:30:07.9527281","errors":null}
+
+=== CASE 8: Delete Pet (204) & Delete Owner (204) ===
+DELETE /api/pets/5 -> Status: 204
+DELETE /api/owners/5 -> Status: 204
+MySQL After Deletes:
++--------------+
+| owners_count |
++--------------+
+|            4 |
++--------------+
++------------+
+| pets_count |
++------------+
+|          4 |
++------------+
+
+=== CASE 9: Backend Offline / Network Failure Simulation ===
+GET /api/pets while stopped -> Status: 0 | Message: The operation has timed out.

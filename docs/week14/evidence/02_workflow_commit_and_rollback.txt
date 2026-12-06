@@ -1,0 +1,46 @@
+=== ATOMIC WORKFLOW TEST: Administer Vaccine (POST /api/vaccinations) ===
+
+1. BEFORE SUCCESS WORKFLOW (MySQL):
++----+--------------+-------------+
+| id | name         | stock_doses |
++----+--------------+-------------+
+|  1 | Rabies Guard |          10 |
++----+--------------+-------------+
++---------------+
+| total_records |
++---------------+
+|             3 |
++---------------+
+
+2. SUCCESS API CALL (POST /api/vaccinations for petId=5, vaccineId=1, administeredDate=2026-11-28):
+Status: 201
+Body: {"id":4,"petId":5,"petName":"Brownie Jr.","vaccineId":1,"vaccineName":"Rabies Guard","administeredDate":"2026-11-28","nextDueDate":"2027-11-28","remainingStockDoses":9}
+
+3. AFTER COMMIT (MySQL — vaccine.stock_doses 10 -> 9 AND vaccination_record inserted):
++----+--------------+-------------+
+| id | name         | stock_doses |
++----+--------------+-------------+
+|  1 | Rabies Guard |           9 |
++----+--------------+-------------+
++----+--------+------------+-------------------+---------------+
+| id | pet_id | vaccine_id | administered_date | next_due_date |
++----+--------+------------+-------------------+---------------+
+|  4 |      5 |          1 | 2026-11-28        | 2027-11-28    |
++----+--------+------------+-------------------+---------------+
+
+4. CONTROLLED POST-WRITE FAILURE (Duplicate petId=1, vaccineId=1, administeredDate=2026-10-01):
+(Service executes UPDATE vaccine SET stock_doses = stock_doses - 1 first, then INSERT hits uk_pet_vaccine_date -> rolls back!)
+Status: 409
+Body: {"status":409,"message":"Operation conflicts with existing records or database constraints","timestamp":"2026-12-06T20:30:08.231835","errors":null}
+
+5. AFTER ROLLBACK (MySQL — vaccine.stock_doses remains 9 and record count unchanged):
++----+--------------+-------------+
+| id | name         | stock_doses |
++----+--------------+-------------+
+|  1 | Rabies Guard |           9 |
++----+--------------+-------------+
++---------------+
+| total_records |
++---------------+
+|             4 |
++---------------+
