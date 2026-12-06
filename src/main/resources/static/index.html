@@ -3,62 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Veterinary Clinic — Pet &amp; Owner Directory</title>
+  <title>Veterinary Clinic — CRUD &amp; Vaccination Workflow</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 1020px; margin: 1.5rem auto; padding: 0 1rem; color: #1f2937; }
     h1 { margin-bottom: 0.25rem; }
-    h2 { margin-top: 2rem; font-size: 1.2rem; }
+    h2 { margin-top: 2rem; border-bottom: 1px solid #e5e7eb; padding-bottom: 0.35rem; }
     .subtitle { color: #4b5563; margin-top: 0; }
-    .controls { display: flex; gap: 0.5rem; align-items: center; margin: 1rem 0; flex-wrap: wrap; }
-    input, button { padding: 0.45rem 0.75rem; font-size: 0.95rem; }
+    .panel { border: 1px solid #d1d5db; border-radius: 6px; padding: 1rem; margin: 1rem 0; background: #f9fafb; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; }
+    label { font-size: 0.9rem; font-weight: 600; }
+    input, select, button { padding: 0.45rem 0.65rem; font-size: 0.95rem; }
     button { cursor: pointer; }
-    .status { margin: 0.75rem 0; color: #374151; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.85rem; }
+    .controls { display: flex; gap: 0.5rem; align-items: center; margin: 0.75rem 0; flex-wrap: wrap; }
+    .status { margin: 0.6rem 0; color: #374151; }
+    .success { color: #065f46; font-weight: 500; }
     .error { color: #b91c1c; font-weight: 500; }
-    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.9rem 1rem; margin-top: 0.75rem; background: #f9fafb; }
+    .field-errors { color: #b91c1c; margin: 0.25rem 0 0 1.2rem; padding: 0; font-size: 0.9rem; }
     table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
-    th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.65rem; text-align: left; }
+    th, td { border: 1px solid #d1d5db; padding: 0.45rem 0.6rem; text-align: left; font-size: 0.92rem; }
     th { background: #f3f4f6; }
+    .row-actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
   </style>
 </head>
 <body>
-  <h1>Veterinary Clinic — Pet &amp; Owner Directory</h1>
-  <p class="subtitle">Read-only vanilla JS interface connected to Spring Boot REST API (<code>/api/pets</code>, <code>/api/owners</code>) and MySQL.</p>
+  <h1>Veterinary Clinic — Management Portal</h1>
+  <p class="subtitle">Vanilla HTML/JS frontend connected to Spring Boot REST API and MySQL (<code>vetclinic_f1</code>).</p>
 
-  <h2>Pets</h2>
-  <div class="controls">
-    <label for="speciesFilter">Species filter:</label>
-    <input id="speciesFilter" type="text" placeholder="e.g. Dog or Cat">
-    <button id="loadBtn" type="button">Filter / Load</button>
-    <button id="clearBtn" type="button">Show All</button>
-  </div>
+  <!-- 1. OWNERS CRUD -->
+  <h2>1. Pet Owners</h2>
+  <form id="ownerForm" class="panel" novalidate>
+    <strong id="ownerFormTitle">Add New Owner</strong>
+    <div class="grid" style="margin-top: 0.6rem;">
+      <div class="field">
+        <label for="ownerFullName">Full Name *</label>
+        <input id="ownerFullName" type="text" required maxlength="100" placeholder="e.g. Ana Cruz">
+      </div>
+      <div class="field">
+        <label for="ownerPhone">Phone *</label>
+        <input id="ownerPhone" type="tel" required minlength="7" maxlength="20" placeholder="e.g. 09171234599">
+      </div>
+      <div class="field">
+        <label for="ownerEmail">Email *</label>
+        <input id="ownerEmail" type="email" required maxlength="120" placeholder="e.g. ana.cruz@example.test">
+      </div>
+    </div>
+    <div class="actions">
+      <button id="ownerSubmitBtn" type="submit">Create Owner</button>
+      <button id="ownerPatchBtn" type="button" hidden>Patch Changed Fields (PATCH)</button>
+      <button id="ownerCancelBtn" type="button">Clear / Cancel</button>
+    </div>
+    <p id="ownerFormMsg" class="status"></p>
+    <ul id="ownerFieldErrors" class="field-errors"></ul>
+  </form>
 
-  <p id="statusMsg" class="status">Loading pets...</p>
-
-  <table>
-    <thead>
-      <tr>
-        <th>ID</th>
-        <th>Microchip</th>
-        <th>Name</th>
-        <th>Species</th>
-        <th>Breed</th>
-        <th>Owner ID</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody id="petsBody"></tbody>
-  </table>
-
-  <h2>Pet Detail Lookup</h2>
-  <div class="controls">
-    <label for="petIdInput">Pet ID:</label>
-    <input id="petIdInput" type="number" min="1" placeholder="e.g. 1 or 999">
-    <button id="lookupBtn" type="button">Load Detail</button>
-  </div>
-  <p id="detailStatus" class="status">Select a pet row or enter an ID to view details.</p>
-  <div id="petDetailCard" class="card" hidden></div>
-
-  <h2>Registered Owners</h2>
   <p id="ownersStatus" class="status">Loading owners...</p>
   <table>
     <thead>
@@ -67,9 +67,136 @@
         <th>Full Name</th>
         <th>Phone</th>
         <th>Email</th>
+        <th>Actions</th>
       </tr>
     </thead>
     <tbody id="ownersBody"></tbody>
+  </table>
+
+  <!-- 2. PETS CRUD -->
+  <h2>2. Pets</h2>
+  <form id="petForm" class="panel" novalidate>
+    <strong id="petFormTitle">Register New Pet</strong>
+    <div class="grid" style="margin-top: 0.6rem;">
+      <div class="field">
+        <label for="petMicrochip">Microchip Number *</label>
+        <input id="petMicrochip" type="text" required minlength="3" maxlength="50" placeholder="e.g. MC-2001">
+      </div>
+      <div class="field">
+        <label for="petName">Pet Name *</label>
+        <input id="petName" type="text" required maxlength="100" placeholder="e.g. Brownie">
+      </div>
+      <div class="field">
+        <label for="petSpecies">Species *</label>
+        <input id="petSpecies" type="text" required maxlength="50" placeholder="e.g. Dog or Cat">
+      </div>
+      <div class="field">
+        <label for="petBreed">Breed</label>
+        <input id="petBreed" type="text" maxlength="80" placeholder="e.g. Aspin">
+      </div>
+      <div class="field">
+        <label for="petOwnerSelect">Owner *</label>
+        <select id="petOwnerSelect" required>
+          <option value="">-- Select Owner --</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="petSubmitBtn" type="submit">Create Pet</button>
+      <button id="petPatchBtn" type="button" hidden>Patch Changed Fields (PATCH)</button>
+      <button id="petCancelBtn" type="button">Clear / Cancel</button>
+    </div>
+    <p id="petFormMsg" class="status"></p>
+    <ul id="petFieldErrors" class="field-errors"></ul>
+  </form>
+
+  <div class="controls">
+    <label for="speciesFilter">Filter by species:</label>
+    <input id="speciesFilter" type="text" placeholder="e.g. Dog">
+    <button id="filterBtn" type="button">Apply Filter</button>
+    <button id="clearFilterBtn" type="button">Show All</button>
+    <button id="prevPageBtn" type="button">Prev Page</button>
+    <span id="pageLabel">Page 1</span>
+    <button id="nextPageBtn" type="button">Next Page</button>
+  </div>
+
+  <p id="petsStatus" class="status">Loading pets...</p>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Microchip</th>
+        <th>Name</th>
+        <th>Species</th>
+        <th>Breed</th>
+        <th>Owner</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="petsBody"></tbody>
+  </table>
+
+  <div class="controls" style="margin-top: 1rem;">
+    <label for="petIdInput">Detail Lookup by ID:</label>
+    <input id="petIdInput" type="number" min="1" placeholder="e.g. 1 or 999">
+    <button id="lookupBtn" type="button">Load Detail</button>
+  </div>
+  <p id="detailStatus" class="status"></p>
+  <div id="petDetailCard" class="panel" hidden></div>
+
+  <!-- 3. ATOMIC WORKFLOW: ADMINISTER VACCINE -->
+  <h2>3. Administer Vaccine (Atomic Workflow)</h2>
+  <form id="vaccineForm" class="panel" novalidate>
+    <strong>Administer Dose &amp; Record Vaccination</strong>
+    <div class="grid" style="margin-top: 0.6rem;">
+      <div class="field">
+        <label for="vaxPetSelect">Pet *</label>
+        <select id="vaxPetSelect" required>
+          <option value="">-- Select Pet --</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="vaxVaccineSelect">Vaccine *</label>
+        <select id="vaxVaccineSelect" required>
+          <option value="">-- Select Vaccine --</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="vaxDate">Administered Date *</label>
+        <input id="vaxDate" type="date" required>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="vaxSubmitBtn" type="submit">Administer Vaccine</button>
+    </div>
+    <p id="vaxFormMsg" class="status"></p>
+    <ul id="vaxFieldErrors" class="field-errors"></ul>
+  </form>
+
+  <p id="vaxStatus" class="status">Loading vaccines and records...</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Vaccine ID</th>
+        <th>Name</th>
+        <th>Manufacturer</th>
+        <th>Stock Doses</th>
+      </tr>
+    </thead>
+    <tbody id="vaccinesBody"></tbody>
+  </table>
+
+  <table style="margin-top: 1rem;">
+    <thead>
+      <tr>
+        <th>Record ID</th>
+        <th>Pet</th>
+        <th>Vaccine</th>
+        <th>Administered Date</th>
+        <th>Next Due Date (Server Calculated)</th>
+      </tr>
+    </thead>
+    <tbody id="vaxRecordsBody"></tbody>
   </table>
 
   <script src="/app.js"></script>
