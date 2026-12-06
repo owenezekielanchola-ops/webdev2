@@ -1,0 +1,174 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24772 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ----------------------< com.example:tasktracker >-----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.5.0:clean (default-clean) @ tasktracker ---
+[INFO] Deleting C:\Users\Owen\Documents\webdev2\target
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ tasktracker ---
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ tasktracker ---
+[INFO] Loaded 64 auto-discovered prefixes for remote repository apache.snapshots (prefixes-apache.snapshots.txt)
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 45 source files with javac [debug parameters release 17] to target\classes
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ tasktracker ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ tasktracker ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] /C:/Users/Owen/Documents/webdev2/src/test/java/com/example/tasktracker/service/VaccinationServiceUnitTest.java: C:\Users\Owen\Documents\webdev2\src\test\java\com\example\tasktracker\service\VaccinationServiceUnitTest.java uses unchecked or unsafe operations.
+[INFO] /C:/Users/Owen/Documents/webdev2/src/test/java/com/example/tasktracker/service/VaccinationServiceUnitTest.java: Recompile with -Xlint:unchecked for details.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ tasktracker ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.example.tasktracker.api.ApiSecurityMockMvcTest
+22:16:02.641 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.tasktracker.api.ApiSecurityMockMvcTest]: ApiSecurityMockMvcTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+22:16:02.850 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.tasktracker.TasktrackerApplication for test class com.example.tasktracker.api.ApiSecurityMockMvcTest
+22:16:03.032 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.example.tasktracker.api.ApiSecurityMockMvcTest]: ApiSecurityMockMvcTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+22:16:03.040 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.example.tasktracker.TasktrackerApplication for test class com.example.tasktracker.api.ApiSecurityMockMvcTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-06T22:16:03.783+08:00  INFO 15680 --- [vetclinic] [           main] c.e.t.api.ApiSecurityMockMvcTest         : Starting ApiSecurityMockMvcTest using Java 17.0.16 with PID 15680 (started by Owen in C:\Users\Owen\Documents\webdev2)
+2026-12-06T22:16:03.786+08:00  INFO 15680 --- [vetclinic] [           main] c.e.t.api.ApiSecurityMockMvcTest         : The following 1 profile is active: "test"
+2026-12-06T22:16:05.254+08:00  INFO 15680 --- [vetclinic] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-06T22:16:05.412+08:00  INFO 15680 --- [vetclinic] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 135 ms. Found 7 JPA repository interfaces.
+2026-12-06T22:16:06.537+08:00  INFO 15680 --- [vetclinic] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-06T22:16:06.714+08:00  INFO 15680 --- [vetclinic] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-12-06T22:16:08.043+08:00  INFO 15680 --- [vetclinic] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-06T22:16:08.126+08:00  INFO 15680 --- [vetclinic] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-06T22:16:08.682+08:00  INFO 15680 --- [vetclinic] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@49338f3
+2026-12-06T22:16:08.686+08:00  INFO 15680 --- [vetclinic] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-06T22:16:08.857+08:00  INFO 15680 --- [vetclinic] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://127.0.0.1:3307/vetclinic_f4_test]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 9.7.2
+	Default catalog/schema: vetclinic_f4_test/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-06T22:16:10.961+08:00  INFO 15680 --- [vetclinic] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-06T22:16:11.110+08:00  INFO 15680 --- [vetclinic] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06T22:16:11.351+08:00  INFO 15680 --- [vetclinic] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-06T22:16:11.737+08:00  INFO 15680 --- [vetclinic] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name clinicUserDetailsService
+2026-12-06T22:16:13.806+08:00  INFO 15680 --- [vetclinic] [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-12-06T22:16:14.274+08:00  WARN 15680 --- [vetclinic] [           main] ion$DefaultTemplateResolverConfiguration : Cannot find template location: classpath:/templates/ (please add some templates, check your Thymeleaf configuration, or set spring.thymeleaf.check-template-location=false)
+2026-12-06T22:16:14.611+08:00  INFO 15680 --- [vetclinic] [           main] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-12-06T22:16:14.612+08:00  INFO 15680 --- [vetclinic] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T22:16:14.617+08:00  INFO 15680 --- [vetclinic] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 4 ms
+2026-12-06T22:16:14.878+08:00  INFO 15680 --- [vetclinic] [           main] c.e.t.api.ApiSecurityMockMvcTest         : Started ApiSecurityMockMvcTest in 11.705 seconds (process running for 14.157)
+Seeded pets count: 4
+1 | MC-1001 | Bantay | Dog | Aspin
+2 | MC-1002 | Luna | Cat | Siamese
+3 | MC-1003 | Max | Dog | Golden Retriever
+4 | MC-1004 | Muning | Cat | Puspin
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.65 s -- in com.example.tasktracker.api.ApiSecurityMockMvcTest
+[INFO] Running com.example.tasktracker.integration.VaccinationMySqlIntegrationTest
+2026-12-06T22:16:16.845+08:00  INFO 15680 --- [vetclinic] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.tasktracker.integration.VaccinationMySqlIntegrationTest]: VaccinationMySqlIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-06T22:16:16.862+08:00  INFO 15680 --- [vetclinic] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.tasktracker.TasktrackerApplication for test class com.example.tasktracker.integration.VaccinationMySqlIntegrationTest
+2026-12-06T22:16:16.865+08:00  INFO 15680 --- [vetclinic] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.tasktracker.integration.VaccinationMySqlIntegrationTest]: VaccinationMySqlIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-06T22:16:16.868+08:00  INFO 15680 --- [vetclinic] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.tasktracker.TasktrackerApplication for test class com.example.tasktracker.integration.VaccinationMySqlIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-12-06T22:16:16.930+08:00  INFO 15680 --- [vetclinic] [           main] c.e.t.i.VaccinationMySqlIntegrationTest  : Starting VaccinationMySqlIntegrationTest using Java 17.0.16 with PID 15680 (started by Owen in C:\Users\Owen\Documents\webdev2)
+2026-12-06T22:16:16.930+08:00  INFO 15680 --- [vetclinic] [           main] c.e.t.i.VaccinationMySqlIntegrationTest  : The following 1 profile is active: "test"
+2026-12-06T22:16:17.309+08:00  INFO 15680 --- [vetclinic] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-06T22:16:17.354+08:00  INFO 15680 --- [vetclinic] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 43 ms. Found 7 JPA repository interfaces.
+2026-12-06T22:16:17.546+08:00  INFO 15680 --- [vetclinic] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-06T22:16:17.592+08:00  INFO 15680 --- [vetclinic] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-06T22:16:17.594+08:00  INFO 15680 --- [vetclinic] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-06T22:16:17.621+08:00  INFO 15680 --- [vetclinic] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection com.mysql.cj.jdbc.ConnectionImpl@3328d00b
+2026-12-06T22:16:17.621+08:00  INFO 15680 --- [vetclinic] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-06T22:16:17.625+08:00  INFO 15680 --- [vetclinic] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:mysql://127.0.0.1:3307/vetclinic_f4_test]
+	Database driver: MySQL Connector/J
+	Database dialect: MySQLDialect
+	Database version: 9.7.2
+	Default catalog/schema: vetclinic_f4_test/undefined
+	Autocommit mode: undefined/unknown
+	Isolation level: REPEATABLE_READ [default REPEATABLE_READ]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-06T22:16:17.864+08:00  INFO 15680 --- [vetclinic] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-06T22:16:17.890+08:00  INFO 15680 --- [vetclinic] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-06T22:16:17.951+08:00  INFO 15680 --- [vetclinic] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name clinicUserDetailsService
+2026-12-06T22:16:18.192+08:00  INFO 15680 --- [vetclinic] [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-12-06T22:16:18.280+08:00  WARN 15680 --- [vetclinic] [           main] ion$DefaultTemplateResolverConfiguration : Cannot find template location: classpath:/templates/ (please add some templates, check your Thymeleaf configuration, or set spring.thymeleaf.check-template-location=false)
+2026-12-06T22:16:18.427+08:00  INFO 15680 --- [vetclinic] [           main] c.e.t.i.VaccinationMySqlIntegrationTest  : Started VaccinationMySqlIntegrationTest in 1.548 seconds (process running for 17.706)
+Seeded pets count: 4
+1 | MC-1001 | Bantay | Dog | Aspin
+2 | MC-1002 | Luna | Cat | Siamese
+3 | MC-1003 | Max | Dog | Golden Retriever
+4 | MC-1004 | Muning | Cat | Puspin
+2026-12-06T22:16:18.633+08:00  WARN 15680 --- [vetclinic] [           main] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 1062, SQLState: 23000
+2026-12-06T22:16:18.634+08:00  WARN 15680 --- [vetclinic] [           main] org.hibernate.orm.jdbc.error             : Duplicate entry '1-1-2026-10-01' for key 'vaccination_record.uk_pet_vaccine_date'
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.892 s -- in com.example.tasktracker.integration.VaccinationMySqlIntegrationTest
+[INFO] Running com.example.tasktracker.service.VaccinationServiceUnitTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.826 s -- in com.example.tasktracker.service.VaccinationServiceUnitTest
+[INFO] Running com.example.tasktracker.TasktrackerApplicationTests
+2026-12-06T22:16:19.587+08:00  INFO 15680 --- [vetclinic] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.tasktracker.TasktrackerApplicationTests]: TasktrackerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-06T22:16:19.647+08:00  INFO 15680 --- [vetclinic] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.tasktracker.TasktrackerApplication for test class com.example.tasktracker.TasktrackerApplicationTests
+2026-12-06T22:16:19.652+08:00  INFO 15680 --- [vetclinic] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.example.tasktracker.TasktrackerApplicationTests]: TasktrackerApplicationTests does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-06T22:16:19.678+08:00  INFO 15680 --- [vetclinic] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.example.tasktracker.TasktrackerApplication for test class com.example.tasktracker.TasktrackerApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.161 s -- in com.example.tasktracker.TasktrackerApplicationTests
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.5.1:jar (default-jar) @ tasktracker ---
+[INFO] Building jar: C:\Users\Owen\Documents\webdev2\target\tasktracker-0.0.1-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:4.1.2:repackage (repackage) @ tasktracker ---
+[INFO] Loaded 50 auto-discovered prefixes for remote repository ow2-snapshot (prefixes-ow2-snapshot.txt)
+[INFO] Replacing main artifact C:\Users\Owen\Documents\webdev2\target\tasktracker-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to C:\Users\Owen\Documents\webdev2\target\tasktracker-0.0.1-SNAPSHOT.jar.original
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  32.593 s
+[INFO] Finished at: 2026-12-06T22:16:22+08:00
+[INFO] ------------------------------------------------------------------------
+
+=== Packaged Artifact ===
+
+Name                             Length
+----                             ------
+tasktracker-0.0.1-SNAPSHOT.jar 59792614
+
+
