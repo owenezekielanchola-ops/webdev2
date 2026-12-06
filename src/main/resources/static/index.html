@@ -1,31 +1,34 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Veterinary Clinic — Pet Directory</title>
+  <title>Veterinary Clinic — Pet &amp; Owner Directory</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
     h1 { margin-bottom: 0.25rem; }
+    h2 { margin-top: 2rem; font-size: 1.2rem; }
     .subtitle { color: #4b5563; margin-top: 0; }
     .controls { display: flex; gap: 0.5rem; align-items: center; margin: 1rem 0; flex-wrap: wrap; }
     input, button { padding: 0.45rem 0.75rem; font-size: 0.95rem; }
     button { cursor: pointer; }
     .status { margin: 0.75rem 0; color: #374151; }
-    .error { color: #b91c1c; }
+    .error { color: #b91c1c; font-weight: 500; }
+    .card { border: 1px solid #d1d5db; border-radius: 6px; padding: 0.9rem 1rem; margin-top: 0.75rem; background: #f9fafb; }
     table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
     th, td { border: 1px solid #d1d5db; padding: 0.5rem 0.65rem; text-align: left; }
     th { background: #f3f4f6; }
   </style>
 </head>
 <body>
-  <h1>Veterinary Clinic — Pet Directory</h1>
-  <p class="subtitle">Read-only view connected to Spring Boot REST API (<code>/api/pets</code>) and MySQL.</p>
+  <h1>Veterinary Clinic — Pet &amp; Owner Directory</h1>
+  <p class="subtitle">Read-only vanilla JS interface connected to Spring Boot REST API (<code>/api/pets</code>, <code>/api/owners</code>) and MySQL.</p>
 
+  <h2>Pets</h2>
   <div class="controls">
     <label for="speciesFilter">Species filter:</label>
     <input id="speciesFilter" type="text" placeholder="e.g. Dog or Cat">
-    <button id="loadBtn" type="button">Load Pets</button>
+    <button id="loadBtn" type="button">Filter / Load</button>
     <button id="clearBtn" type="button">Show All</button>
   </div>
 
@@ -40,9 +43,33 @@
         <th>Species</th>
         <th>Breed</th>
         <th>Owner ID</th>
+        <th>Action</th>
       </tr>
     </thead>
     <tbody id="petsBody"></tbody>
+  </table>
+
+  <h2>Pet Detail Lookup</h2>
+  <div class="controls">
+    <label for="petIdInput">Pet ID:</label>
+    <input id="petIdInput" type="number" min="1" placeholder="e.g. 1 or 999">
+    <button id="lookupBtn" type="button">Load Detail</button>
+  </div>
+  <p id="detailStatus" class="status">Select a pet row or enter an ID to view details.</p>
+  <div id="petDetailCard" class="card" hidden></div>
+
+  <h2>Registered Owners</h2>
+  <p id="ownersStatus" class="status">Loading owners...</p>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Full Name</th>
+        <th>Phone</th>
+        <th>Email</th>
+      </tr>
+    </thead>
+    <tbody id="ownersBody"></tbody>
   </table>
 
   <script src="/app.js"></script>
