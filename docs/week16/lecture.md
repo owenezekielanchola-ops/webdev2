@@ -20,7 +20,7 @@ Putting `@Transactional` on a rollback integration test would wrap the test in o
 
 ## 3. Root Cause Diagnosis
 
-During testing, passing `?sort=nonExistentField` to `GET /api/pets` threw `PropertyReferenceException` and returned `500` instead of `400`, and sending `" MC-1001 "` bypassed `existsByMicrochipNumber()` because trimming happened too late. Adding an `ALLOWED_SORT_FIELDS` check and trimming `microchipNumber` before the uniqueness query in `PetService` fixed both at the service layer and passed regression tests (`docs/week16/defects.md`).
+Whilst testing, attempting to sort by a non-existent field (`GET /api/pets?sort=nonExistentField`) resulted in `PropertyReferenceException` being raised and a `500` status code being returned, rather than the expected `400`. Furthermore, as `microchipNumber` was not trimmed in time, the test data of `" MC-1001 "` avoided triggering `existsByMicrochipNumber()`. Introducing an `ALLOWED_SORT_FIELDS` constant and again trimming `microchipNumber` before calling `existsByMicrochipNumber()` in `PetService` resolved both issues at service level and allowed regression testing to succeed (`docs/week16/defects.md`).
 
 ---
 
