@@ -1,0 +1,16 @@
+=== 1. Pet Detail Found: GET http://localhost:8080/api/pets/1 ===
+Status: 200
+Content-Type: application/json
+Body:
+{"id":1,"microchipNumber":"MC-1001","name":"Bantay","species":"Dog","breed":"Aspin","ownerId":1}
+
+=== 2. Owner Detail Found: GET http://localhost:8080/api/owners/1 ===
+Status: 200
+Content-Type: application/json
+Body:
+{"id":1,"fullName":"Maria Santos","phone":"09171234501","email":"maria.santos@example.test"}
+
+=== 3. Pet Detail Not Found: GET http://localhost:8080/api/pets/999 ===
+Status: 404 
+Body:
+{"status":404,"message":"Pet not found with id: 999","timestamp":"2026-12-06T18:35:32.7086588","errors":null}

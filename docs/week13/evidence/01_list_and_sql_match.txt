@@ -1,0 +1,34 @@
+=== 1. Frontend Page Check (GET http://localhost:8080/) ===
+Status: 200
+Content-Type: text/html;charset=UTF-8
+Contains Pet & Owner Directory title: True
+
+=== 2. GET /api/pets?page=0&size=20 ===
+Status: 200
+Body:
+{"content":[{"id":1,"microchipNumber":"MC-1001","name":"Bantay","species":"Dog","breed":"Aspin","ownerId":1},{"id":2,"microchipNumber":"MC-1002","name":"Luna","species":"Cat","breed":"Siamese","ownerId":2},{"id":3,"microchipNumber":"MC-1003","name":"Max","species":"Dog","breed":"Golden Retriever","ownerId":1},{"id":4,"microchipNumber":"MC-1004","name":"Muning","species":"Cat","breed":"Puspin","ownerId":3}],"empty":false,"first":true,"last":true,"number":0,"numberOfElements":4,"pageable":{"offset":0,"pageNumber":0,"pageSize":20,"paged":true,"sort":{"empty":false,"sorted":true,"unsorted":false},"unpaged":false},"size":20,"sort":{"empty":false,"sorted":true,"unsorted":false},"totalElements":4,"totalPages":1}
+
+=== 3. Matching SQL: SELECT id, microchip_number, name, species, breed, owner_id FROM pet ORDER BY id; ===
++----+------------------+--------+---------+------------------+----------+
+| id | microchip_number | name   | species | breed            | owner_id |
++----+------------------+--------+---------+------------------+----------+
+|  1 | MC-1001          | Bantay | Dog     | Aspin            |        1 |
+|  2 | MC-1002          | Luna   | Cat     | Siamese          |        2 |
+|  3 | MC-1003          | Max    | Dog     | Golden Retriever |        1 |
+|  4 | MC-1004          | Muning | Cat     | Puspin           |        3 |
++----+------------------+--------+---------+------------------+----------+
+
+=== 4. GET /api/owners?page=0&size=20 ===
+Status: 200
+Body:
+{"content":[{"id":1,"fullName":"Maria Santos","phone":"09171234501","email":"maria.santos@example.test"},{"id":2,"fullName":"Carlo Reyes","phone":"09171234502","email":"carlo.reyes@example.test"},{"id":3,"fullName":"Elena Mendoza","phone":"09171234503","email":"elena.mendoza@example.test"},{"id":4,"fullName":"Paolo Navarro","phone":"09171234504","email":"paolo.navarro@example.test"}],"empty":false,"first":true,"last":true,"number":0,"numberOfElements":4,"pageable":{"offset":0,"pageNumber":0,"pageSize":20,"paged":true,"sort":{"empty":false,"sorted":true,"unsorted":false},"unpaged":false},"size":20,"sort":{"empty":false,"sorted":true,"unsorted":false},"totalElements":4,"totalPages":1}
+
+=== 5. Matching SQL: SELECT id, full_name, phone, email FROM owner ORDER BY id; ===
++----+---------------+-------------+----------------------------+
+| id | full_name     | phone       | email                      |
++----+---------------+-------------+----------------------------+
+|  1 | Maria Santos  | 09171234501 | maria.santos@example.test  |
+|  2 | Carlo Reyes   | 09171234502 | carlo.reyes@example.test   |
+|  3 | Elena Mendoza | 09171234503 | elena.mendoza@example.test |
+|  4 | Paolo Navarro | 09171234504 | paolo.navarro@example.test |
++----+---------------+-------------+----------------------------+
