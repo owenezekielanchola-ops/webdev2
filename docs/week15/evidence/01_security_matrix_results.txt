@@ -1,0 +1,43 @@
+=== WEBDEV2 Week 15 Security Test Matrix Results (Executed against MySQL vetclinic_f1 as vetclinic_app) ===
+
+1. Anonymous Protected Read (GET /api/pets, no session):
+Status: 401
+Body: {"status":401,"message":"Authentication required","timestamp":"2026-12-06T21:03:51.904824400","errors":null}
+
+2. Valid Logins (POST /api/auth/login with CSRF token, passwords and cookies redacted):
+2a. READER (staff_reader): Status 200 | Body: {"authenticated":true,"username":"staff_reader","role":"READER"}
+2b. MANAGER (clinic_manager): Status 200 | Body: {"authenticated":true,"username":"clinic_manager","role":"MANAGER"}
+
+3. Invalid Password Login (POST /api/auth/login with wrong password):
+Status: 401
+Body: {"status":401,"message":"Invalid username or password","timestamp":"2026-12-06T21:03:52.3614171","errors":null}
+
+4. READER Permitted Read (GET /api/pets?page=0&size=5 with READER session):
+Status: 200
+Body: {"content":[{"id":1,"microchipNumber":"MC-1001","name":"Bantay","species":"Dog","breed":"Aspin","ownerId":1},{"id":2,"microchipNumber":"MC-1002","name":"Luna","species":"Cat","breed":"Siamese","ownerId":2},{"id":3,"microchipNumber":"MC-1003","name":"Max","species":"Dog","breed":"Golden Retriever","ownerId":1},{"id":4,"microchipNumber":"MC-1004","name":"Muning","species":"Cat","breed":"Puspin","ownerId":3}],"empty":false,"first":true,"last":true,"number":0,"numberOfElements":4,"pageable":{"offset":0,"pageNumber":0,"pageSize":5,"paged":true,"sort":{"empty":false,"sorted":true,"unsorted":false},"unpaged":false},"size":5,"sort":{"empty":false,"sorted":true,"unsorted":false},"totalElements":4,"totalPages":1}
+
+5. READER Mutation Blocked (POST /api/owners with READER session + VALID CSRF token):
+Status: 403
+Body: {"status":403,"message":"Forbidden: insufficient permissions","timestamp":"2026-12-06T21:03:52.546380800","errors":null}
+MySQL owner row count after denied READER write: 4 (unchanged from 4)
+
+6. MANAGER Mutation Succeeds (POST /api/owners + DELETE /api/owners/{id} with MANAGER session + VALID CSRF):
+Create Status: 201 | Body: {"id":8,"fullName":"F3 Verified Owner","phone":"09178889900","email":"f3.owner@example.test"} | MySQL owner count: 5
+Delete Status: 204 | MySQL owner count restored: 4
+
+7. Missing CSRF on MANAGER Mutation (POST /api/owners with MANAGER session, NO X-CSRF-TOKEN header):
+Status: 403
+Body: {"status":403,"message":"Invalid or missing CSRF token","timestamp":"2026-12-06T21:03:55.263815100","errors":null}
+MySQL owner row count after denied missing-CSRF write: 4 (unchanged from 4)
+
+8. Logout Invalidates Session (POST /api/auth/logout with CSRF -> subsequent GET /api/pets):
+Logout Status: 200 | Body: {"authenticated":false,"username":null,"role":null}
+Post-Logout GET /api/pets Status: 401 | Body: {"status":401,"message":"Authentication required","timestamp":"2026-12-06T21:03:55.747214900","errors":null}
+
+9. Stored Clinic Users Check (MySQL clinic_user table, hashes redacted):
++----+----------------+----------------------------------+---------+---------+
+| id | username       | password_hash_check              | role    | enabled |
++----+----------------+----------------------------------+---------+---------+
+|  1 | staff_reader   | $2a$10$h13oM...[bcrypt-redacted] | READER  |       1 |
+|  2 | clinic_manager | $2a$10$IPkb2...[bcrypt-redacted] | MANAGER |       1 |
++----+----------------+----------------------------------+---------+---------+
