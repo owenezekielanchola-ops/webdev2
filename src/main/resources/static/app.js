@@ -1,15 +1,40 @@
 const API_BASE = "";
 
+let csrfState = null;
+let currentUser = { authenticated: false, username: null, role: null };
+
 let ownersCache = [];
 let editingOwner = null;
-
 let petPage = 0;
 const petPageSize = 5;
 let petTotalPages = 1;
 let editingPet = null;
 
+async function refreshCsrf() {
+  const res = await fetch(`${API_BASE}/api/auth/csrf`, { credentials: "same-origin" });
+  if (!res.ok) {
+    throw new Error(`Could not load CSRF token (${res.status})`);
+  }
+  csrfState = await res.json();
+  return csrfState;
+}
+
 async function request(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, options);
+  const method = (options.method || "GET").toUpperCase();
+  const headers = { ...(options.headers || {}) };
+
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    const csrf = csrfState || (await refreshCsrf());
+    headers[csrf.headerName] = csrf.token;
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    method,
+    headers,
+    credentials: "same-origin"
+  });
+
   const type = response.headers.get("content-type") || "";
   const body = response.status === 204
     ? null
@@ -18,6 +43,9 @@ async function request(path, options = {}) {
       : await response.text();
 
   if (!response.ok) {
+    if (response.status === 401 && path !== "/api/auth/login") {
+      applyAuthState({ authenticated: false, username: null, role: null }, "Session expired or not signed in. Please sign in.");
+    }
     const message = typeof body === "object" && body !== null && body.message
       ? body.message
       : `Request failed (${response.status})`;
@@ -44,15 +72,134 @@ function setFeedback(msgEl, listEl, text, kind = "", fieldErrors = null) {
   }
 }
 
+function isManager() {
+  return currentUser.authenticated && currentUser.role === "MANAGER";
+}
+
 function ownerNameById(ownerId) {
   const found = ownersCache.find((o) => o.id === ownerId);
   return found ? `${found.fullName} (#${found.id})` : `#${ownerId}`;
 }
 
 // ============================================================================
+// AUTHENTICATION UI
+// ============================================================================
+const loggedOutView = document.getElementById("loggedOutView");
+const loggedInView = document.getElementById("loggedInView");
+const loginForm = document.getElementById("loginForm");
+const loginUsername = document.getElementById("loginUsername");
+const loginPassword = document.getElementById("loginPassword");
+const loginBtn = document.getElementById("loginBtn");
+const logoutBtn = document.getElementById("logoutBtn");
+const currentUserText = document.getElementById("currentUserText");
+const authMsg = document.getElementById("authMsg");
+const clinicContent = document.getElementById("clinicContent");
+const roleNotice = document.getElementById("roleNotice");
+
+const ownerForm = document.getElementById("ownerForm");
+const petForm = document.getElementById("petForm");
+const vaccineForm = document.getElementById("vaccineForm");
+
+function applyAuthState(user, customMessage = null, kind = "") {
+  currentUser = user;
+  if (!user.authenticated) {
+    loggedOutView.hidden = false;
+    loggedInView.hidden = true;
+    clinicContent.hidden = true;
+    currentUserText.textContent = "";
+    authMsg.className = kind ? `status ${kind}` : "status";
+    authMsg.textContent = customMessage || "Please sign in to access Veterinary Clinic records.";
+    return;
+  }
+
+  loggedOutView.hidden = true;
+  loggedInView.hidden = false;
+  clinicContent.hidden = false;
+  currentUserText.textContent = `Signed in as ${user.username} (Role: ${user.role})`;
+  authMsg.className = "status success";
+  authMsg.textContent = customMessage || `Active session for ${user.username}.`;
+
+  const manager = isManager();
+  ownerForm.hidden = !manager;
+  petForm.hidden = !manager;
+  vaccineForm.hidden = !manager;
+  roleNotice.hidden = manager;
+  if (!manager) {
+    roleNotice.textContent = "Read-only session (READER): create, update, delete, and vaccine actions require MANAGER role.";
+  }
+}
+
+async function initSession() {
+  try {
+    await refreshCsrf();
+    const me = await request("/api/auth/me");
+    applyAuthState(me);
+    if (me.authenticated) {
+      await loadAllClinicData();
+    }
+  } catch (err) {
+    applyAuthState({ authenticated: false, username: null, role: null }, `Could not verify session: ${err.message}`, "error");
+  }
+}
+
+async function loadAllClinicData() {
+  await loadOwners();
+  await loadPets();
+  await loadVaccinesAndRecords();
+}
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const username = loginUsername.value.trim();
+  const password = loginPassword.value;
+  if (!username || !password) {
+    authMsg.className = "status error";
+    authMsg.textContent = "Enter both username and password.";
+    return;
+  }
+
+  loginBtn.disabled = true;
+  authMsg.className = "status";
+  authMsg.textContent = "Signing in...";
+  try {
+    await refreshCsrf();
+    const me = await request("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, password })
+    });
+    loginPassword.value = "";
+    await refreshCsrf();
+    applyAuthState(me, `Signed in as ${me.username} (${me.role}).`);
+    await loadAllClinicData();
+  } catch (err) {
+    authMsg.className = "status error";
+    authMsg.textContent = `Sign-in failed (${err.status || "network"}): ${err.message}`;
+  } finally {
+    loginBtn.disabled = false;
+  }
+});
+
+logoutBtn.addEventListener("click", async () => {
+  logoutBtn.disabled = true;
+  try {
+    await request("/api/auth/logout", { method: "POST" });
+    await refreshCsrf();
+    ownersCache = [];
+    resetOwnerForm();
+    resetPetForm();
+    applyAuthState({ authenticated: false, username: null, role: null }, "Signed out.", "success");
+  } catch (err) {
+    authMsg.className = "status error";
+    authMsg.textContent = `Logout error: ${err.message}`;
+  } finally {
+    logoutBtn.disabled = false;
+  }
+});
+
+// ============================================================================
 // OWNERS CRUD
 // ============================================================================
-const ownerForm = document.getElementById("ownerForm");
 const ownerFormTitle = document.getElementById("ownerFormTitle");
 const ownerFullName = document.getElementById("ownerFullName");
 const ownerPhone = document.getElementById("ownerPhone");
@@ -105,6 +252,7 @@ function renderOwners(owners) {
     ownersStatus.textContent = "No owners registered yet.";
     return;
   }
+  const manager = isManager();
   for (const owner of owners) {
     const tr = document.createElement("tr");
     for (const val of [owner.id, owner.fullName, owner.phone, owner.email]) {
@@ -114,18 +262,21 @@ function renderOwners(owners) {
     }
     const actionTd = document.createElement("td");
     actionTd.className = "row-actions";
+    if (manager) {
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => startEditOwner(owner));
 
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => startEditOwner(owner));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => handleDeleteOwner(owner));
 
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.textContent = "Delete";
-    delBtn.addEventListener("click", () => handleDeleteOwner(owner));
-
-    actionTd.append(editBtn, delBtn);
+      actionTd.append(editBtn, delBtn);
+    } else {
+      actionTd.textContent = "Read-only";
+    }
     tr.appendChild(actionTd);
     ownersBody.appendChild(tr);
   }
@@ -140,16 +291,13 @@ function populateOwnerDropdown(owners) {
   placeholder.value = "";
   placeholder.textContent = "-- Select Owner --";
   select.appendChild(placeholder);
-
   for (const o of owners) {
     const opt = document.createElement("option");
     opt.value = String(o.id);
     opt.textContent = `${o.fullName} (${o.email})`;
     select.appendChild(opt);
   }
-  if (prev) {
-    select.value = prev;
-  }
+  if (prev) select.value = prev;
 }
 
 async function submitOwner(method) {
@@ -212,9 +360,7 @@ async function handleDeleteOwner(owner) {
   }
   try {
     await request(`/api/owners/${owner.id}`, { method: "DELETE" });
-    if (editingOwner && editingOwner.id === owner.id) {
-      resetOwnerForm();
-    }
+    if (editingOwner && editingOwner.id === owner.id) resetOwnerForm();
     setFeedback(ownerFormMsg, ownerFieldErrors, `Owner #${owner.id} (${owner.fullName}) deleted.`, "success");
     await loadOwners();
   } catch (err) {
@@ -235,7 +381,6 @@ ownerCancelBtn.addEventListener("click", () => {
 // ============================================================================
 // PETS CRUD
 // ============================================================================
-const petForm = document.getElementById("petForm");
 const petFormTitle = document.getElementById("petFormTitle");
 const petMicrochip = document.getElementById("petMicrochip");
 const petName = document.getElementById("petName");
@@ -322,6 +467,7 @@ function renderPets(pets) {
     petsStatus.textContent = "No pets found.";
     return;
   }
+  const manager = isManager();
   for (const pet of pets) {
     const tr = document.createElement("tr");
     const values = [
@@ -347,18 +493,21 @@ function renderPets(pets) {
       petIdInput.value = String(pet.id);
       loadPetDetail(pet.id);
     });
+    actionTd.appendChild(detailBtn);
 
-    const editBtn = document.createElement("button");
-    editBtn.type = "button";
-    editBtn.textContent = "Edit";
-    editBtn.addEventListener("click", () => startEditPet(pet));
+    if (manager) {
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => startEditPet(pet));
 
-    const delBtn = document.createElement("button");
-    delBtn.type = "button";
-    delBtn.textContent = "Delete";
-    delBtn.addEventListener("click", () => handleDeletePet(pet));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => handleDeletePet(pet));
 
-    actionTd.append(detailBtn, editBtn, delBtn);
+      actionTd.append(editBtn, delBtn);
+    }
     tr.appendChild(actionTd);
     petsBody.appendChild(tr);
   }
@@ -429,9 +578,7 @@ async function handleDeletePet(pet) {
   }
   try {
     await request(`/api/pets/${pet.id}`, { method: "DELETE" });
-    if (editingPet && editingPet.id === pet.id) {
-      resetPetForm();
-    }
+    if (editingPet && editingPet.id === pet.id) resetPetForm();
     setFeedback(petFormMsg, petFieldErrors, `Pet #${pet.id} (${pet.name}) deleted.`, "success");
     await loadPets();
     await refreshAllPetsForWorkflow();
@@ -513,7 +660,6 @@ lookupBtn.addEventListener("click", () => loadPetDetail(petIdInput.value));
 // ============================================================================
 // ATOMIC WORKFLOW: ADMINISTER VACCINE
 // ============================================================================
-const vaccineForm = document.getElementById("vaccineForm");
 const vaxPetSelect = document.getElementById("vaxPetSelect");
 const vaxVaccineSelect = document.getElementById("vaxVaccineSelect");
 const vaxDate = document.getElementById("vaxDate");
@@ -541,9 +687,7 @@ async function refreshAllPetsForWorkflow() {
       vaxPetSelect.appendChild(opt);
     }
     if (prev) vaxPetSelect.value = prev;
-  } catch (_) {
-    // Handled by main pets status
-  }
+  } catch (_) {}
 }
 
 async function loadVaccinesAndRecords() {
@@ -641,6 +785,4 @@ vaccineForm.addEventListener("submit", async (e) => {
   }
 });
 
-// Initial load
-loadOwners().then(loadPets);
-loadVaccinesAndRecords();
+initSession();
