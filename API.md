@@ -8,10 +8,11 @@ CORS is configured on `/api/**` for `http://localhost:3000`, `http://localhost:5
 
 ---
 
-## Authentication Endpoints (`/api/auth`)
+## Health & Authentication Endpoints (`/api/health`, `/api/auth`)
 
 | Method | Path | Access | Description | Success Status | Error Statuses |
 |---|---|---|---|---|---|
+| `GET` | `/api/health` | Public | Verify application liveness and MySQL `SELECT 1` connectivity without exposing internals | `200 OK` (`{"status":"UP","database":"UP"}`) | `503` |
 | `GET` | `/api/auth/csrf` | Public | Fetch active CSRF header name and token | `200 OK` | `500` |
 | `GET` | `/api/auth/me` | Public | Return `{ authenticated, username, role }` | `200 OK` | `500` |
 | `POST` | `/api/auth/login` | Public (+ CSRF) | Sign in with `{ username, password }`, creates `HttpOnly` session | `200 OK` (`CurrentUserDTO`) | `400`, `401`, `403` |

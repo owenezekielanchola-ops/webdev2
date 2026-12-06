@@ -31,6 +31,14 @@ class ApiSecurityMockMvcTest {
     private OwnerRepository ownerRepository;
 
     @Test
+    void publicHealthEndpoint_returns200DatabaseUp() throws Exception {
+        mockMvc.perform(get("/api/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.database").value("UP"));
+    }
+
+    @Test
     void anonymousGetPets_returns401() throws Exception {
         mockMvc.perform(get("/api/pets"))
                 .andExpect(status().isUnauthorized())
