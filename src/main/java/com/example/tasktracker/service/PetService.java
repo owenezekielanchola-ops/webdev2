@@ -3,12 +3,15 @@ package com.example.tasktracker.service;
 import com.example.tasktracker.dto.CreatePetRequest;
 import com.example.tasktracker.dto.PetDTO;
 import com.example.tasktracker.dto.UpdatePetRequest;
+import com.example.tasktracker.exception.ConflictException;
 import com.example.tasktracker.exception.DuplicateResourceException;
 import com.example.tasktracker.exception.ResourceNotFoundException;
 import com.example.tasktracker.model.Owner;
 import com.example.tasktracker.model.Pet;
+import com.example.tasktracker.repository.AppointmentRepository;
 import com.example.tasktracker.repository.OwnerRepository;
 import com.example.tasktracker.repository.PetRepository;
+import com.example.tasktracker.repository.VaccinationRecordRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,10 +26,18 @@ public class PetService {
 
     private final PetRepository petRepository;
     private final OwnerRepository ownerRepository;
+    private final AppointmentRepository appointmentRepository;
+    private final VaccinationRecordRepository vaccinationRecordRepository;
 
-    public PetService(PetRepository petRepository, OwnerRepository ownerRepository) {
+    public PetService(
+            PetRepository petRepository,
+            OwnerRepository ownerRepository,
+            AppointmentRepository appointmentRepository,
+            VaccinationRecordRepository vaccinationRecordRepository) {
         this.petRepository = petRepository;
         this.ownerRepository = ownerRepository;
+        this.appointmentRepository = appointmentRepository;
+        this.vaccinationRecordRepository = vaccinationRecordRepository;
     }
 
     public PetDTO toDTO(Pet pet) {
@@ -73,18 +84,15 @@ public class PetService {
         if (petRepository.existsByMicrochipNumber(request.getMicrochipNumber())) {
             throw new DuplicateResourceException("Microchip number already exists: " + request.getMicrochipNumber());
         }
+        Owner owner = ownerRepository.findById(request.getOwnerId())
+                .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + request.getOwnerId()));
         Pet pet = new Pet();
-        pet.setMicrochipNumber(request.getMicrochipNumber());
-        pet.setName(request.getName());
-        pet.setSpecies(request.getSpecies());
-        pet.setBreed(request.getBreed());
-        if (request.getOwnerId() != null) {
-            Owner owner = ownerRepository.findById(request.getOwnerId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + request.getOwnerId()));
-            pet.setOwner(owner);
-        }
-        Pet saved = petRepository.save(pet);
-        return toDTO(saved);
+        pet.setMicrochipNumber(request.getMicrochipNumber().trim());
+        pet.setName(request.getName().trim());
+        pet.setSpecies(request.getSpecies().trim());
+        pet.setBreed(request.getBreed() != null ? request.getBreed().trim() : null);
+        pet.setOwner(owner);
+        return toDTO(petRepository.save(pet));
     }
 
     @Transactional
@@ -100,20 +108,19 @@ public class PetService {
         if (request.getSpecies() == null || request.getSpecies().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "species is required");
         }
+        if (request.getOwnerId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ownerId is required");
+        }
         if (petRepository.existsByMicrochipNumberAndIdNot(request.getMicrochipNumber(), id)) {
             throw new DuplicateResourceException("Microchip number already exists: " + request.getMicrochipNumber());
         }
-        pet.setMicrochipNumber(request.getMicrochipNumber());
-        pet.setName(request.getName());
-        pet.setSpecies(request.getSpecies());
-        pet.setBreed(request.getBreed());
-        if (request.getOwnerId() != null) {
-            Owner owner = ownerRepository.findById(request.getOwnerId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + request.getOwnerId()));
-            pet.setOwner(owner);
-        } else {
-            pet.setOwner(null);
-        }
+        Owner owner = ownerRepository.findById(request.getOwnerId())
+                .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + request.getOwnerId()));
+        pet.setMicrochipNumber(request.getMicrochipNumber().trim());
+        pet.setName(request.getName().trim());
+        pet.setSpecies(request.getSpecies().trim());
+        pet.setBreed(request.getBreed() != null ? request.getBreed().trim() : null);
+        pet.setOwner(owner);
         return toDTO(petRepository.save(pet));
     }
 
@@ -128,22 +135,22 @@ public class PetService {
             if (petRepository.existsByMicrochipNumberAndIdNot(request.getMicrochipNumber(), id)) {
                 throw new DuplicateResourceException("Microchip number already exists: " + request.getMicrochipNumber());
             }
-            pet.setMicrochipNumber(request.getMicrochipNumber());
+            pet.setMicrochipNumber(request.getMicrochipNumber().trim());
         }
         if (request.getName() != null) {
             if (request.getName().isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "name cannot be blank");
             }
-            pet.setName(request.getName());
+            pet.setName(request.getName().trim());
         }
         if (request.getSpecies() != null) {
             if (request.getSpecies().isBlank()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "species cannot be blank");
             }
-            pet.setSpecies(request.getSpecies());
+            pet.setSpecies(request.getSpecies().trim());
         }
         if (request.getBreed() != null) {
-            pet.setBreed(request.getBreed());
+            pet.setBreed(request.getBreed().trim());
         }
         if (request.getOwnerId() != null) {
             Owner owner = ownerRepository.findById(request.getOwnerId())
@@ -157,6 +164,9 @@ public class PetService {
     public void delete(Long id) {
         if (!petRepository.existsById(id)) {
             throw new ResourceNotFoundException("Pet not found with id: " + id);
+        }
+        if (appointmentRepository.existsByPetId(id) || vaccinationRecordRepository.existsByPetId(id)) {
+            throw new ConflictException("Cannot delete pet with existing appointments or vaccination records.");
         }
         petRepository.deleteById(id);
     }

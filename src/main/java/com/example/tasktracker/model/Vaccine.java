@@ -1,6 +1,7 @@
 package com.example.tasktracker.model;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,6 +22,9 @@ public class Vaccine {
     private String name;
 
     private String manufacturer;
+
+    @Column(name = "stock_doses", nullable = false)
+    private Integer stockDoses = 10;
 
     @OneToMany(mappedBy = "vaccine", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<VaccinationRecord> vaccinationRecords = new ArrayList<>();
@@ -55,6 +59,14 @@ public class Vaccine {
 
     public void setManufacturer(String manufacturer) {
         this.manufacturer = manufacturer;
+    }
+
+    public Integer getStockDoses() {
+        return stockDoses;
+    }
+
+    public void setStockDoses(Integer stockDoses) {
+        this.stockDoses = stockDoses;
     }
 
     public List<VaccinationRecord> getVaccinationRecords() {

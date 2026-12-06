@@ -3,6 +3,7 @@ package com.example.tasktracker.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class CreatePetRequest {
@@ -22,6 +23,7 @@ public class CreatePetRequest {
     @Size(max = 80, message = "Breed must be at most 80 characters")
     private String breed;
 
+    @NotNull(message = "Owner is required")
     @Min(value = 1, message = "Owner ID must be at least 1")
     private Long ownerId;
 
