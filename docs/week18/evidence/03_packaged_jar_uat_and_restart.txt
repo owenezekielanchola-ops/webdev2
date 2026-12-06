@@ -1,0 +1,37 @@
+=== WEBDEV2 & INFOMAN1 Week 17 (F5) Packaged Release UAT & Restart Persistence ===
+Artifact: target/tasktracker-0.0.1-SNAPSHOT.jar
+Target Database: vetclinic_f5_restore (connected as restricted vetclinic_app)
+
+1. Health, UI & Anonymous Protection:
+   GET /api/health -> 200 | {"database":"UP","status":"UP"}
+   GET / (index.html) -> 200 (HTML served: True)
+   GET /api/pets (anonymous) -> 401 | {"status":401,"message":"Authentication required","timestamp":"2026-12-06T22:17:04.070080400","errors":null}
+   POST /api/auth/login (clinic_manager) -> 200 | {"authenticated":true,"username":"clinic_manager","role":"MANAGER"}
+
+2. Authorized MANAGER CRUD:
+   POST /api/owners -> 201 | {"id":5,"fullName":"Release Owner","phone":"09173334455","email":"release.owner@example.test"}
+   PUT /api/owners/5 -> 200 | {"id":5,"fullName":"Release Owner Updated","phone":"09173334456","email":"release.owner@example.test"}
+   POST /api/pets -> 201 | {"id":6,"microchipNumber":"MC-REL1","name":"ReleasePet","species":"Dog","breed":"Aspin","ownerId":5}
+
+3. Read-Only READER Role Enforcement:
+   POST /api/auth/login (staff_reader) -> 200 | {"authenticated":true,"username":"staff_reader","role":"READER"}
+   POST /api/owners (READER + valid CSRF) -> 403 | {"status":403,"message":"Forbidden: insufficient permissions","timestamp":"2026-12-06T22:17:05.035653900","errors":null}
+
+4. Filter/Pagination & Delete Policy:
+   GET /api/pets?species=Dog&page=0&size=5 -> 200 | {"content":[{"id":1,"microchipNumber":"MC-1001","name":"Bantay","species":"Dog","breed":"Aspin","ownerId":1},{"id":3,"microchipNumber":"MC-1003","name":"Max","species":"Dog","breed":"Golden Retriever","ownerId":1},{"id":6,"microchipNumber":"MC-REL1","name":"ReleasePet","species":"Dog","breed":"Aspin","ownerId":5}],"empty":false,"first":true,"last":true,"number":0,"numberOfElements":3,"pageable":{"offset":0,"pageNumber":0,"pageSize":5,"paged":true,"sort":{"empty":false,"sorted":true,"unsorted":false},"unpaged":false},"size":5,"sort":{"empty":false,"sorted":true,"unsorted":false},"totalElements":3,"totalPages":1}
+   DELETE /api/owners/5 (has ReleasePet) -> 409 | {"status":409,"message":"Cannot delete owner with registered pets. Reassign or remove pets first.","timestamp":"2026-12-06T22:17:05.2011852","errors":null}
+
+5. Atomic Vaccine Workflow on Restored Database:
+   POST /api/vaccinations (ReleasePet, vaccineId=1, 2026-12-05) -> 201 | {"id":4,"petId":6,"petName":"ReleasePet","vaccineId":1,"vaccineName":"Rabies Guard","administeredDate":"2026-12-05","nextDueDate":"2027-12-05","remainingStockDoses":9}
+   POST /api/vaccinations (duplicate 1, 1, 2026-10-01) -> 409 | {"status":409,"message":"Operation conflicts with existing records or database constraints","timestamp":"2026-12-06T22:17:05.345073","errors":null}
+   MySQL vetclinic_f5_restore vaccine id=1 stock_doses after commit + duplicate rollback: 9
+
+6. Logout & Packaged JAR Stop/Restart Persistence Check:
+   POST /api/auth/logout -> 200 | {"authenticated":false,"username":null,"role":null}
+   Post-logout GET /api/pets -> 401 | {"status":401,"message":"Authentication required","timestamp":"2026-12-06T22:17:07.585277600","errors":null}
+   --- Stopped JAR instance 1 and started fresh JAR instance 2 ---
+   Re-login on instance 2 -> 200
+   GET /api/owners/5 after restart -> 200 | {"id":5,"fullName":"Release Owner Updated","phone":"09173334456","email":"release.owner@example.test"}
+   GET /api/pets/6 after restart -> 200 | {"id":6,"microchipNumber":"MC-REL1","name":"ReleasePet","species":"Dog","breed":"Aspin","ownerId":5}
+   GET /api/vaccines after restart -> 200 | [{"id":1,"name":"Rabies Guard","manufacturer":"BioPet Labs","stockDoses":9},{"id":2,"name":"DHPPi 5-in-1","manufacturer":"CanineShield","stockDoses":10},{"id":3,"name":"FVRCP Core","manufacturer":"FelineCare","stockDoses":10}]
+   GET /api/vaccinations after restart -> 200 | [{"id":4,"petId":6,"petName":"ReleasePet","vaccineId":1,"vaccineName":"Rabies Guard","administeredDate":"2026-12-05","nextDueDate":"2027-12-05","remainingStockDoses":9},{"id":3,"petId":3,"petName":"Max","vaccineId":2,"vaccineName":"DHPPi 5-in-1","administeredDate":"2026-10-12","nextDueDate":"2027-10-12","remainingStockDoses":10},{"id":2,"petId":2,"petName":"Luna","vaccineId":3,"vaccineName":"FVRCP Core","administeredDate":"2026-10-05","nextDueDate":"2027-10-05","remainingStockDoses":10},{"id":1,"petId":1,"petName":"Bantay","vaccineId":1,"vaccineName":"Rabies Guard","administeredDate":"2026-10-01","nextDueDate":"2027-10-01","remainingStockDoses":9}]
