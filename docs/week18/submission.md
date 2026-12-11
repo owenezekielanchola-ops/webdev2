@@ -3,7 +3,7 @@
 - **Student / Contributor:** Owen Ezekiel A. Anchola (Student ID: `2511003`, solo project)
 - **WEBDEV2 Repository & Final Branch:** https://github.com/owenezekielanchola-ops/webdev2/tree/finals (Spring Boot + vanilla JS app at branch root `/`)
 - **Related INFOMAN1 Final Release Folder:** https://github.com/owenezekielanchola-ops/infoman1/tree/main/week18
-- **Unlisted YouTube Walkthrough URL:** `<PASTE_UNLISTED_YOUTUBE_URL_HERE>`
+- **Unlisted YouTube Walkthrough URL:** https://youtu.be/D6BiIYKvztw (Unlisted, `12:40`, combined WEBDEV2 + INFOMAN1 walkthrough with course-labeled chapters)
 
 ---
 
@@ -20,15 +20,16 @@
 
 ## 2. Walkthrough Timestamp Index (Combined Dual-Course Video)
 
-| Timestamp | Chapter | Covered Code / Behavior |
-|---|---|---|
-| `00:00` | Project, Release & Topology | `finals` branch, `infoman1/week18/`, packaged JAR & `.env.example` |
-| `01:00` | Full-Stack Architecture & ERD | `index.html`/`app.js` -> `Controller` -> `Service` -> `Repository` -> MySQL |
-| `02:15` | Authenticated Browser CRUD | `clinic_manager` login, Owner & Pet Create/Read/`PUT`/`PATCH`/Delete + reload |
-| `03:45` | Negative, Security & CSRF Cases | `400`, `404`, `409`, anonymous `401`, `READER` `403`, missing CSRF `403`, logout `401` |
-| `05:00` | Business Integrity & Savepoints | `POST /api/vaccinations` commit (`10 -> 9`) + duplicate `409` rollback; `transactions.sql` |
-| `06:30` | Least Privilege & Restore Proof | `vetclinic_app`, `vetclinic_report` `GRANT`/`REVOKE`, `vetclinic_f5_restore` connection |
-| `08:00` | Automated Tests, Defects & Release | `mvnw clean verify` (`14/14`), `PetService` bug fixes, packaged JAR restart persistence |
+| Timestamp | Course | Chapter | Covered Code / Behavior |
+|---|---|---|---|
+| `0:00` | `BOTH` | Project, Release & Topology | `finals` branch, `infoman1/week18/`, Veterinary Clinic requirements, packaged JAR (`:8080`) + MySQL 9.7 (`:3307`) & `.env.example` |
+| `0:23` | `INFOMAN1` | ERD, SQL Schema, 3NF & Delete Policy | `week13/lecture.md` ERD, `01_schema.sql` (6 domain tables + `clinic_user`, InnoDB, constraints, `owner_id` FD, `409` delete policy) |
+| `1:07` | `WEBDEV2` | Full-Stack Architecture Trace | `app.js` fetch + CSRF -> `PetController` -> `CreatePetRequest` DTO/Validation -> `PetService` -> `PetRepository` -> `GlobalExceptionHandler` |
+| `2:28` | `BOTH` | Authenticated Browser CRUD & MySQL Check | `clinic_manager` login, filter/pagination, `400` validation, `Owner` & `Pet` Create/Read/Update + `F5` reload, live MySQL check (`4:46`), duplicate `409`, linked delete `409` & ordered `204` delete |
+| `6:33` | `INFOMAN1` | Joined View, Report & EXPLAIN | `v_clinic_appointment_summary` live query, base-row update (`650 -> 700`), `LEFT JOIN` `COUNT(p.id)` (`0`/`2`), `2200.00` total, `EXPLAIN` PK lookups |
+| `7:42` | `BOTH` | Business Integrity, Rollback & Savepoints | `POST /api/vaccinations` commit + duplicate `409` rollback verified in MySQL CLI; `VaccinationService` `@Transactional` + `WHERE stock_doses > 0`; SQL `ROLLBACK TO SAVEPOINT` |
+| `9:53` | `BOTH` | Roles, Direct API/CSRF & Least Privilege | `staff_reader` read-only UI, live `curl` anonymous `401`, direct API `READER` `403` / missing CSRF `403` / post-logout `401` / BCrypt; `vetclinic_app` (`ERROR 1142`), `vetclinic_report` `DEFINER` view & `REVOKE`/`GRANT` |
+| `11:16` | `BOTH` | Automated Tests, Defects, Release & Tradeoffs | `mvnw clean verify` (`14/14`), packaged JAR restart persistence, env-var names, `PetService` `.trim()` & sort allow-list bug fixes, `ddl-auto=validate` & `mysqldump` restore, tradeoffs & limitations (`12:15`–`12:40`) |
 
 ---
 
